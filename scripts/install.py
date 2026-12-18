@@ -317,7 +317,7 @@ def preflight(args):
             print("      Nothing installed.")
             sys.exit(0)
     og_home = c.expand(args.og_home) if args.og_home else dest
-    for sub in ("og-models", "og-state"):
+    for sub in ("og-models", "og-state", "og-runs"):
         (og_home / sub).mkdir(parents=True, exist_ok=True)
     c.ok(f"workspace: {dest}")
     record("preflight", "OK", dest)
@@ -692,10 +692,26 @@ def step_og(args, dest, og_home, og_keys):
             c.note(f"Move {model_dir} aside (do not delete it) and run this installer again.")
             die(f"{key} is not usable")
         c.ok(f"{key} works in its own environment")
+        keep_install_record(key, model_dir, dest / f"og-install-{key}.log")
         installed.append({"key": key, "repo": repo, "package": pkg, "name": entry.get("description", repo),
                           "path": model_dir})
     record("og-models", "OK", f"{', '.join(m['key'] for m in installed)} -> {og_home / 'og-models'}")
     return installed
+
+
+def keep_install_record(key, model_dir, log):
+    """OG-Core's installer normally leaves its log, `.install-<time>.log`, beside the model; the
+    og-run skill's check before a run reads it to confirm the copy was installer-made. Ours ran
+    with --no-log and its output went to our own log, so keep a copy under the installer's name."""
+    record_file = model_dir.parent / f".install-{key}.log"
+    if record_file.is_file() or not log.is_file():
+        return
+    text = log.read_text(encoding="utf-8", errors="replace")
+    if "installed successfully" in text:
+        try:
+            record_file.write_text(text, encoding="utf-8")
+        except OSError:
+            pass
 
 
 def update_model(key, model_dir, dest):

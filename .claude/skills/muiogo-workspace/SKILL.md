@@ -140,9 +140,19 @@ the environment's own instructions first. Here those are:
 - Find the OG country model in the installation's registry (`muiogo-ai status`)
   and work in that installed copy, with its own environment. A copy of the same
   repo elsewhere on the machine is the user's, and is touched only when they ask.
-- The OG run rules (official installer, the repo's example unchanged, Anderson
-  with `nu` 0.2 or lower, the check before a run) apply inside the installation
-  as they do anywhere.
+- The OG run rules (official installer, Anderson with `nu` 0.2 or lower, the
+  check before a run) apply inside the installation as they do anywhere.
+- **Scenarios go in `<workspace>/og-runs/<model>/<scenario>/`** (for example
+  `~/muiogoai/og-runs/OG-PHL/CIT25/`): the scenario script, made from the
+  country's example as og-run describes, with `save_dir = CUR_DIR`, so its
+  results and `run_info.json` sit beside it. One scenario, one folder; running it
+  again replaces that folder's results. This is only where the assistant puts
+  them: a user may keep scenario scripts anywhere, and the script decides where
+  its results go. `muiogo-ai link baselines` finds the solved baselines in
+  `og-runs`; any other folder is passed with `--og-baseline <folder>`.
+- The check before a run needs no `--strict` here: the installer made each model
+  with OG-Core's installer, and `--update` is the user's choice. Use `--strict`
+  only when testing a code change or reporting a bug.
 - Name the setup with every OG result, as for CLEWs results: read the `world:`
   line each `muiogo-ai` command prints (`WORLD_DISCIPLINE.md`). The same OG model
   can sit at different commits in the installation and in the user's checkouts,

@@ -92,6 +92,10 @@ def find_baselines(world, model):
     for out in sorted(Path(model["path"]).glob("examples/*/OUTPUT_BASELINE")):
         if _solved(out):
             found.append({"path": out, "source": f"the country's example ({out.parent.name})"})
+    runs = Path(world.data["workspace"]) / "og-runs" / Path(model["path"]).name
+    for out in sorted(runs.glob("**/OUTPUT_BASELINE")):      # the user's scenarios (og-run skill)
+        if _solved(out):
+            found.append({"path": out, "source": f"scenario {out.parent.relative_to(runs)}"})
     cases = Path(world.og_state_dir) / "cases" / _country_id(model)
     for run in sorted(cases.glob("*/res/*")):
         meta = run / "run_meta.json"
