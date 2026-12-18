@@ -87,12 +87,12 @@ folder, and MUIOGO refuses to pull over local folders. The card says "update the
 local folder to get this version" and nothing more, so users get stuck here.
 
 The supported way is the installer's update mode, run with the server stopped,
-from the `MUIOGO-AI` checkout that installed this world. Copy this and work
-through it:
+from the `MUIOGO-AI` checkout that installed this world (the one-line installer puts it
+at `~/MUIOGO-AI`). Copy this and work through it:
 
 ```
 - [ ] muiogo-ai stop
-- [ ] ./scripts/install.sh --update
+- [ ] ./scripts/install.sh --update   (on Windows: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 --update)
 - [ ] Read its report for every model: the version it moved from and to, or why
       it skipped one (uncommitted changes, or no tracking branch: someone's
       development copy). If it skipped a model the user expected updated, stop

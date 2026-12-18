@@ -95,7 +95,8 @@ def find_baselines(world, model):
     runs = Path(world.data["workspace"]) / "og-runs" / Path(model["path"]).name
     for out in sorted(runs.glob("**/OUTPUT_BASELINE")):      # the user's scenarios (og-run skill)
         if _solved(out):
-            found.append({"path": out, "source": f"scenario {out.parent.relative_to(runs)}"})
+            found.append({"path": out, "source": f"your scenario {out.parent.relative_to(runs)}",
+                          "scenario": True})
     cases = Path(world.og_state_dir) / "cases" / _country_id(model)
     for run in sorted(cases.glob("*/res/*")):
         meta = run / "run_meta.json"
@@ -121,7 +122,10 @@ def find_baselines(world, model):
     for i, f in enumerate(found):
         f["industries"] = counts[i] if i < len(counts) else 0
         f["when"] = (f["path"] / "TPI" / "TPI_vars.pkl").stat().st_mtime
-    return sorted(found, key=lambda f: (f["industries"] > 1, f["when"]), reverse=True)
+    # The official baselines (the country's example output, MUIOGO's baseline runs) come first:
+    # a scenario may have changed the baseline itself, so it is used only when named.
+    return sorted(found, key=lambda f: (not f.get("scenario"), f["industries"] > 1, f["when"]),
+                  reverse=True)
 
 
 def _describe(f):
@@ -142,6 +146,9 @@ def cmd_baselines(args, world):
     print(f"Solved OG baselines for {model['key']}, best first:")
     for f in found:
         print(f"  - {_describe(f)}")
+    if any(f.get("scenario") for f in found):
+        print("`link run` uses the first official one; a scenario's baseline only when named with "
+              "--og-baseline <folder>.")
     return 0
 
 
@@ -172,14 +179,21 @@ def cmd_run(args, world):
             raise LinkError(f"{baseline} is not a solved OG baseline run (needs {', '.join(SOLVED)})")
     else:
         found = find_baselines(world, model)
-        if not found:
+        official = [f for f in found if not f.get("scenario")]
+        if not official:
+            mine = "".join(f"\n  --og-baseline {f['path']}" for f in found)
             raise LinkError(
-                f"no solved OG baseline for {model['key']} yet. Solve the country's multi-industry "
-                "example first (the og-run skill), or pass --og-baseline none to let the link build "
-                "one from the country's files (slower, and it replaces the country's population).")
-        best = found[0]
+                f"no solved official OG baseline for {model['key']} yet. Solve the country's "
+                "multi-industry example first (the og-run skill)"
+                + (f", or use one of your scenarios' baselines by naming it:{mine}" if mine else "")
+                + ". Or pass --og-baseline none to let the link build one from the country's files "
+                "(slower, and it replaces the country's population).")
+        best = official[0]
         if best["industries"] == 1:
-            print("note: the only solved baseline is single-industry; the energy channels will skip.",
+            multi = [f for f in found if f.get("scenario") and f["industries"] > 1]
+            print("note: the official baseline is single-industry, so the energy channels will skip."
+                  + (f" A multi-industry scenario of yours can be named instead: --og-baseline {multi[0]['path']}"
+                     if multi else " Solve the country's multi-industry example for them (og-run)."),
                   file=sys.stderr)
         baseline = best["path"]
     out = Path(args.out).expanduser().resolve() if args.out else Path(world.data["workspace"]) / "link-runs"

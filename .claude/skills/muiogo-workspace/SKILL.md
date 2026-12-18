@@ -63,13 +63,14 @@ CASE="$(muiogo-ai case-path --case '<case name>')"   # absolute, in this world
 
 ### If `muiogo-ai` is not found
 
-Try its full path first — `~/.local/bin/muiogo-ai status` — because a launcher
+Try its full path first — `~/.local/bin/muiogo-ai status` (on Windows
+`~\.local\bin\muiogo-ai.cmd status`) — because a launcher
 that exists but is off PATH is the common case. Do not fall back to bare
 `muiogo`. If it is not there either, the tooling is not installed; tell the user
 
 > I can't find the `muiogo-ai` launcher, which means the MUIOGO-AI tooling isn't
-> installed on this machine. From a MUIOGO-AI checkout, `uv tool install ./client`
-> installs it, and `./scripts/install.sh` sets up the whole stack.
+> installed on this machine. From a MUIOGO-AI checkout, `./scripts/install.sh`
+> (on Windows `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`) sets up the whole stack.
 
 ### If it reports no workspace
 
@@ -87,8 +88,8 @@ user say yes. Everything else goes through `muiogo-ai`.
 
 Only if that finds nothing:
 
-> No MUIOGO-AI workspace is installed. `./scripts/install.sh` from a MUIOGO-AI
-> checkout will build one, or set `MUIOGO_WORKSPACE` if it lives somewhere
+> No MUIOGO-AI workspace is installed. `./scripts/install.sh` (on Windows
+> `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`) from a MUIOGO-AI checkout will build one, or set `MUIOGO_WORKSPACE` if it lives somewhere
 > unusual.
 
 ### If the paths look wrong
@@ -113,7 +114,7 @@ usually exists in **both** families, and they are completely different models:
 |---|---|---|
 | What it is | energy, land, water systems; a cost-minimising capacity/dispatch model | overlapping-generations macroeconomic model; fiscal and demographic policy |
 | Lives in | MUIOGO's model data: `<data storage>/<case>/` | its own repo + venv: `<og-models>/OG-XXX/` |
-| Driven by | the `muiogo-ai` command line (HTTP API) | that repo's own Python (`uv run …`), never imported here |
+| Driven by | the `muiogo-ai` command line (HTTP API) | that repo's own Python (its `.venv`), never imported here |
 | Units of work | a **case**, its **scenarios**, and **runs** | a baseline and a reform |
 | Results | `res/<run>/csv/*.csv` | `OUTPUT_BASELINE/` and `OUTPUT_REFORM/` |
 
@@ -161,8 +162,9 @@ the environment's own instructions first. Here those are:
   propose a solve with its expected duration and wait for the user's go.
 - The OG skills here are vendored from Model-tools; if one is wrong, the fix (or
   the lesson) goes to Model-tools, not into the copy. After updating MUIOGO-AI,
-  rerun `./scripts/install-skills.sh` so copies installed in your user folders
-  are refreshed.
+  rerun `./scripts/install-skills.sh` (on Windows
+  `powershell -ExecutionPolicy Bypass -File .\scripts\install-skills.ps1`) so copies
+  installed in your user folders are refreshed.
 
 ## Where to go next
 

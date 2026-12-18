@@ -11,6 +11,11 @@ ogcore-free: it never imports the macro model, it **subprocesses the OG model's
 own interpreter**. So three environments are in play and must stay separate —
 MUIOGO's, each OG country model's, and the link's.
 
+For now this is the link MUIOGO-AI installs from ogclews-link, where the link is still being
+developed (its version is pinned in `scripts/LINK_PIN`). MUIOGO also ships an older copy of the
+link in `MUIOGO/oglink`, used by its own app; it will become the one copy once the link reaches a
+release. Until then the two can give different results: say which one a result came from.
+
 ## Which world
 
 This skill acts on **one** world: the runtime installation reached by `muiogo-ai`,
@@ -147,7 +152,8 @@ all, so the whole solve runs on one core with no warning. Pass `num_workers=7` (
 **Know which ogcore the OG side runs.** `uv sync` or `uv run` in the country repo silently
 replaces a locally built ogcore with the lockfile's release. If the run depends on an
 unreleased fix, check `import ogcore; print(ogcore.__version__, ogcore.__file__)` with the
-registered interpreter before the run, and invoke it through `.venv/bin/`, never `uv run`.
+registered interpreter before the run, and invoke it directly (`.venv/bin/python`, on Windows
+`.venv\Scripts\python.exe`), never through `uv run`.
 
 Both CLEWs runs must be **solved before you start** — the link consumes their
 results, it does not run them. Solve them with `muiogo-run` first and confirm
@@ -214,7 +220,6 @@ Copy this and work through it:
 - [ ] Both CLEWs runs solved and holding results. If not: muiogo-run, then check again.
 - [ ] `muiogo-ai link baselines` shows a multi-industry baseline. If none: og-run solves the
       country's multi-industry example (propose it with its expected duration).
-- [ ] og-run's check reports GO for the link and the OG side. If NO-GO: fix, run it again.
 - [ ] Proposed to the user: command, expected duration. Launch only after the explicit go.
 - [ ] Results read with the channel and direction named, and emit-only levers kept out
       of the macro headline.

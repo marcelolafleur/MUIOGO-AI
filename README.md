@@ -171,6 +171,8 @@ muiogo-ai stop
 ./scripts/install.sh --update
 ```
 
+(Windows: `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 --update`.)
+
 It pulls the latest version of every model installed here, rebuilds each one's
 environment (a few minutes per model), and refreshes MUIOGO's registry. Models
 with local changes are left alone and reported. Then start MUIOGO again.
