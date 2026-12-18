@@ -1,5 +1,5 @@
 # Skills vendored unchanged from EAPD-DRB/Model-tools (their only home).
 # Change them there, then move this pin: python scripts/model_tools_skills.py --update <commit>
 repo=https://github.com/EAPD-DRB/Model-tools
-commit=b9c3ead33021878792d7075f9183c0ab011822b4
+commit=c7708f516c664b76047d3ccbd932a81d15f21c39
 skills=og-run og-solver-diagnosis og-country-calibration og-multi-industry-calibration og-scenario-report build-clews-model assess-clews-calibration calibrate-clews-model clews-model-review clews-model-fix add-fisheries-sector add-environmental-accounting pull-handoff push-handoff

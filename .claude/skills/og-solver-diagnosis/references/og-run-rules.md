@@ -15,10 +15,13 @@ them first; these rules still hold inside them.
   describes, one fresh copy per commit. A branch, fork or local clone installs the same way
   (`--repo-url <URL> --branch <branch>`); an unreleased ogcore goes in through a branch of the
   country repo that pins it.
-- **Run the repo's example script unchanged** (`python examples/run_og_<xxx>.py`) from that
-  copy's own environment. Calibration tuning uses the repo's own tuning script, and tests run in
-  such a copy with the repo's own test command.
-- **Results come only from these runs.** A run outside this path cannot be reproduced or compared,
+- **Run from that copy's own environment,** one of two ways. For the repo's own results (testing a
+  code change, a bug, a calibration): its example script unchanged (`python
+  examples/run_og_<xxx>.py`), the check before a run with `--strict`; tuning uses the repo's own
+  tuning script, and tests run with the repo's own test command. For a scenario of your own: a
+  script made from the example, with its own output folder and a record of what made the results
+  (og-run, "Your own scenarios").
+- **Results come only from these runs.** A run made any other way cannot be reproduced or compared,
   so its numbers do not count, as evidence of a failure or of a fix. To investigate, read the saved
   output (`OUTPUT_BASELINE`, `OUTPUT_REFORM`, the log) with the installed package's functions.
 - **A reform starts from its baseline.** OG-Core reads the baseline's saved output
@@ -42,8 +45,8 @@ them first; these rules still hold inside them.
 - **Before a rerun after a small change,** state the effect you expect from the numbers that moved;
   often it shows the run is not needed.
 - **Wait on a run by its process id,** recorded at launch (`echo $! > run.pid`, then poll with
-  `kill -0`), not by a name pattern: `pgrep -f <script>` can match the waiting shell's own command
-  line and never end.
+  `kill -0`; on Windows `Get-Process -Id <pid>`), not by a name pattern: `pgrep -f <script>` can
+  match the waiting shell's own command line and never end.
 
 When it is tempting to step off this path:
 

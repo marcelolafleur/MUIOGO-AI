@@ -19,7 +19,7 @@ confirm or rule out anything.
 ## Phase 0 — Rule out contamination
 
 First establish that the failure comes from a run made the user's way: an installed copy running
-the repo's example script unchanged. A failure seen only in a test fixture, a saved pickle, or a
+the repo's example script unchanged, or the user's scenario script made from it (og-run). A failure seen only in a test fixture, a saved pickle, or a
 partial or serial run is a lead until it is reproduced that way. Measure a run from its saved
 output, never by altering it.
 

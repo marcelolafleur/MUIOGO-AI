@@ -131,7 +131,7 @@ Prose shaped to the audience (ministry memo, technical annex, slide narrative, r
   mechanisms (which condition, which constraint, which closure); verified facts are separated from
   interpretation.
 - State the run provenance once: repo, branch and commit, run directories, calibration file, and
-  whether it ran online.
+  whether it ran online. A scenario's `run_info.json` holds most of it.
 - Drafts are drafts: follow the project's rules for anything sent, published or committed outside
   the analysis directory.
 
