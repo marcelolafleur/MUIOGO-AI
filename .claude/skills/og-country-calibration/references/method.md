@@ -5,6 +5,7 @@ Contents
 - Finding every lever on a moment
 - Sweep the defaults you did not source
 - Diagnosing a gap that will not close
+- A path that matches can rest on a bug
 - Why the baseline transition matters
 
 Sections follow the lesson parts and tags described in SKILL.md.
@@ -89,6 +90,22 @@ so with a negative real rate on government debt its government saves more, and h
 than the nominal accounts show [ETH] (history: ETH).
 
 **Check.** The identities close on both sides (validation-dashboard.md) before any lever moves.
+
+## A path that matches can rest on a bug
+
+**Principle.** A tuned dial absorbs whatever is wrong where it was tuned, a bug included. A path
+that matches the data may match for the wrong reason, and a fix to the model (an OG-Core change, a
+corrected input) then shows up as a new gap. Before accepting a path, name what each tuned dial
+is absorbing; after a model fix, retune the dials that touched the affected moments.
+
+**Warnings.** A single-industry model's slow, plausible decline in foreign-owned capital came from
+an OG-Core defect that leaves public capital out of the capital demanded at the world rate
+(OG-Core issue #801), doubling the gap foreign capital follows (0.94 against 0.42 of GDP in the
+first year); a `zeta_K` tuned in the first year absorbed it [ETH] (history: ETH).
+
+**Check.** For each tuned dial, the moment it was tuned to and the mechanism behind its value; a
+value that only makes sense with the defect present is retuned once it is fixed. Does your ogcore
+carry a fix for #801?
 
 ## Why the baseline transition matters
 

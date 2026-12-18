@@ -151,7 +151,8 @@ wealth), and a steady-state miss can be right for a country still in transition.
 - **Trade balance, not current account.** `NX` is the trade balance; for a country with a large
   investment position most of the current account is primary income. [JPN]
 - **The model's own concepts.** `K` is private capital; `I_total` is private investment; national
-  `G` may include public depreciation. Match the data to the concept, not the label. [KOR]
+  `G` may include public depreciation. Match the data to the concept, not the label. [KOR, PHL]
+  (history: PHL)
 - **Pair the debt and interest concepts.** Gross debt with interest on gross debt, net with net:
   `r_gov × D` reproduces the interest bill; the effective rate is interest paid over debt,
   deflated. [JPN]
@@ -191,8 +192,8 @@ tables and figures generated from the final run's saved output and the packaged 
 numbers read from the JSON (for example with glue cells). Source and literature figures are typed
 with their citation, and entered once in code where the model uses them. Write the docs after the
 calibration settles, and use the repo's existing tooling before adding any. Before adding a script,
-check whether an existing route produces the number; if none does, say where the number came from
-[ETH] (history: ETH).
+check whether an existing route produces the number; if none does, say so and ask the user before
+writing new code, or say where the number came from [ETH] (history: ETH).
 
 **Check.** At review, look for model numbers typed by hand. A test that pins key packaged values
 with their sources, or, where the repo can rebuild its packaged JSON offline, a test that the JSON

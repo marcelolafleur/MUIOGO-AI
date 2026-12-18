@@ -8,10 +8,12 @@ Contents
 - The two population breaks and the run's tolerance
 - Income gradients in fertility and mortality
 - Pensions
+- The income scale (mean_income_data)
 - Hours of work by age (chi_n)
 - Transfers by age along the transition (eta, eta_RM)
 - Family support and consumption by age
 - Preferences: sigma, the subsistence floor, Frisch, bequests
+- Values from cross-country tables
 - Values from cross-country tables
 
 Sections follow the lesson parts and tags described in SKILL.md. Confirm parameter names, defaults
@@ -147,13 +149,15 @@ keeps the timing gap between rich and poor.
 
 **Principle.** The pension system the country has, in its currency. `pension_system` offers
 US-style Social Security (the default), Defined Benefits, Notional Defined Contribution, Points
-and hybrids; `mean_income_data` is the country's mean income in its currency,
-`avg_earn_num_years` its averaging rule, `alpha_db` the accrual rate of a defined-benefit scheme.
+and hybrids; `mean_income_data` sets the currency scale (The income scale, below),
+`avg_earn_num_years` the averaging rule, `alpha_db` the accrual rate of a defined-benefit scheme.
 
 **Applies when** the scheme is maturing: the steady state is a mature system, so steady-state
 outlays are scored against the scheme's long-run actuarial projection and the first year against
 today's spending. Where the first year runs well above today's, phasing `alpha_db` in as a path has
-worked better than cutting the mature value; re-fit any `alpha_G` path after. [KOR, THA]
+worked better than cutting the mature value; re-fit any `alpha_G` path after. [KOR, THA] Take the
+phase-in length from the covered groups' life expectancy at pension age, from the model's own
+mortality, not from a sibling model [PHL] (history: PHL).
 
 **Warnings.**
 - Left at the defaults, the model applies the US benefit formula to US-dollar earnings; `alpha_db`
@@ -166,8 +170,35 @@ worked better than cutting the mature value; re-fit any `alpha_G` path after. [K
   millions keeps the factor seed inside its validator (at most 500,000), with the income-tax scale
   rescaled to match (taxes-informality.md). A seed exactly at the cap was clipped. [KOR, IDN, ETH]
 
+- Pension spending lines mix benefit types: a social-security fund's total benefits include
+  survivors', disability, maternity and sickness benefits, and its retirement line can include lump
+  sums. OG-Core's pension block pays from the retirement age, so benefits paid before it belong in
+  transfers; say which benefits the target holds [PHL] (history: PHL).
+- One `tau_payroll` on every group charges contributions where there is no benefit. Where coverage
+  differs by lifetime-income group, `tau_payroll` and `replacement_rate_adjust` take a value per
+  year and group (T × J): contributions and benefits by coverage, and in the Social Security system
+  a benefit ceiling through `replacement_rate_adjust` by group [PHL] (history: PHL).
+
 **Check.** Outlays against public pension spending as a share of GDP, not against the replacement
 rate entered; pension outlays enter the budget identity (fiscal-consistency.md).
+
+## The income scale (mean_income_data)
+
+**Principle.** `mean_income_data` sets `factor`, which turns model income into the country's currency
+wherever a currency amount enters: the income-tax schedule, pension formulas and ceilings. In the
+baseline OG-Core sets `factor` to `mean_income_data` over the model's population-weighted factor
+income per person, `r_p·b + w·e·n` (no transfers, pensions or remittances); check `SS.py` in your
+build. The data counterpart is the same concept: GDP per adult times the model's own household
+factor income over GDP at market prices, from the latest solved steady state, recomputed each
+tuning round. Then put the converged value in code, so the packaged JSON reproduces it and a test
+pins it. [PHL, ETH]
+
+**Warnings.** Household or family income from a survey is the wrong unit: with several adults per
+family it put one model's currency scale about 41% high [PHL]. GDP per adult alone runs high by
+the model's income share, about 20% on one model [ETH] (history: PHL).
+
+**Check.** The ratio is stable between the last two rounds, and the model's output per person times
+`factor` matches the data's GDP per adult.
 
 ## Hours of work by age (chi_n)
 

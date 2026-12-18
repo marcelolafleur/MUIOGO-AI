@@ -925,6 +925,9 @@ def main(argv=None):
                    help=f"port this world serves on (default {workspace.LIVE_PORT}, MUIOGO's own)")
     p.set_defaults(func=cmd_adopt)
 
+    from . import link as _link
+    _link.add_parser(sub)
+
     p = sub.add_parser("case-path", help="absolute path of a case in this setup")
     p.add_argument("--case", required=True)
     p.set_defaults(func=cmd_case_path)

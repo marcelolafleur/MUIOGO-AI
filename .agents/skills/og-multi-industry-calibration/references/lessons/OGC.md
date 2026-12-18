@@ -4,13 +4,14 @@
 
 # OG-Core (OGC): lessons behind the OG skills
 
-What happened behind lessons in og-multi-industry-calibration that come from OG-Core itself:
+What happened behind lessons in the OG skills that come from OG-Core itself:
 placebo runs on OG-Core's own defaults, OG-Core issues, and reading its code. They record what was
 true of the ogcore named in each entry; check the ogcore you run.
 
 Contents (by the skill file each entry backs; search a file for its `###` headings)
 - og-multi-industry-calibration/references/inputs.md
 - og-multi-industry-calibration/references/alignment.md
+- shared/og-run-rules.md
 
 ## og-multi-industry-calibration/references/inputs.md
 
@@ -68,3 +69,21 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - **Evidence:** og-analysis/eth-multi-industry/probes (tpi_one_iteration.py, tpi_initial_guess.py);
   OG-Core local branch int/eth-pin-v2-tpiguess, commit 41e7aac0 (not pushed).
 
+## shared/og-run-rules.md
+
+### A reform starts from its baseline
+
+- **Lesson:** (shared/og-run-rules.md) a reform reads the baseline's saved output: its steady state
+  starts from the baseline's solution and its transition from the baseline's first-year debt,
+  public capital and household wealth.
+- **What happened:** reading the code. `SS.run_SS` loads the baseline's `SS/SS_vars.pkl` and, with
+  `reform_use_baseline_solution` (default true), uses it as the reform's starting values, falling
+  back to fresh guesses only if the dimensions differ. `TPI.get_initial_SS_values` reads the
+  baseline's `TPI/TPI_vars.pkl` for the first-year debt `D[0]`, public capital `K_g[0]` and, where
+  the initial wealth was set from the baseline path, `B[0]` and `b_s[0]`. `fiscal.D_G_path` sets
+  `D[0] = initial_debt_ratio · Y[0]` only in the baseline and `D0_baseline` in a reform; `TPI.run_TPI`
+  does the same for `K_g0` with `initial_Kg_ratio`. Not stated in the skills until 2026-12-10; found
+  in a review of the calibration skills against OG-Core.
+- **Evidence:** `ogcore/SS.py` (run_SS), `ogcore/TPI.py` (get_initial_SS_values, run_TPI),
+  `ogcore/fiscal.py` (D_G_path) at OG-Core master 1a2e183c.
+- **When:** 2026-12-10.

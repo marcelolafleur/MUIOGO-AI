@@ -31,7 +31,9 @@ What drives the choice:
   relative prices, and the steady state then needs continuation (alignment.md).
 
 **Check.** For each industry and good, name the question it serves or the reason it is grouped, and
-the table codes it holds.
+the table codes it holds. Every table activity sits in exactly one industry (a test): an activity
+listed twice in the map from industries to table codes is counted twice in every sum over it,
+silently [PHL] (history: PHL).
 
 ## One worked set: the OG-CLEWS industries and goods
 

@@ -19,7 +19,7 @@ confirm or rule out anything.
 ## Phase 0 — Rule out contamination
 
 First establish that the failure comes from a run made the user's way: an installed copy running
-the repo's example script unchanged. A failure seen only in a test fixture, a saved pickle, or a
+the repo's example script unchanged, or the user's scenario script made from it (og-run). A failure seen only in a test fixture, a saved pickle, or a
 partial or serial run is a lead until it is reproduced that way. Measure a run from its saved
 output, never by altering it.
 
@@ -58,7 +58,8 @@ Characterize which of these you have — they have different causes:
 - **Warnings then convergence** (e.g. `K_d has negative elements. Setting them positive`): the
   run "succeeded" but is telling you a constraint bound — a calibration smell, triage it.
 - **Infrastructure noise** (Dask `Key lost during replication`, `Falling back to serial`): not a
-  model failure; re-run before diagnosing anything.
+  model failure; re-run before diagnosing anything. A hang with zero tasks processing that stops
+  at `client.scatter` is not noise: taxonomy class O.
 
 Then classify against `references/failure-taxonomy.md` (read it now — it lists the observed
 classes, their signatures, and the known remedy for each). The step-by-step procedures for the

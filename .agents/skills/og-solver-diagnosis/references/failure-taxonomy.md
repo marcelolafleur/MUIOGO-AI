@@ -5,7 +5,8 @@
 - D. Basin flip · E. NaN propagation · F. Stale expected-output fixture · G. Infrastructure noise
 - H. Cold-start seed failure · I. Resource-constraint error by timing · J. Single-threaded run
 - K. Government rate at its floor · L. Slow steady state from parameters re-sent to workers
-- M. Unsolved start cohorts · N. Slow transition from a straggler worker · Known engine bugs
+- M. Unsolved start cohorts · N. Slow transition from a straggler worker
+- O. Stall or slowdown from Dask's memory manager · Known engine bugs
 
 Observed classes from the family's real debugging history (its test scripts and solve logs, the
 OG-ZAF fiscal-runaway work, and the calibration playbook). Signatures are literal
@@ -212,6 +213,19 @@ Model-tools [`docs/og-lessons/<CODE>.md`](https://github.com/EAPD-DRB/Model-tool
 - **Why**: a calibration change can move which worker gets the bad pattern, so switching a block
   off (pensions, say) can make the run slower and point the wrong way. On PHL the same household
   solve took 3–4 s alone and up to a minute on the affected worker (history: PHL).
+
+## O. Stall or slowdown from Dask's memory manager
+
+- **Signature**: a run hangs, at random, with zero tasks processing; interrupted, the traceback
+  stops at `client.scatter(p, broadcast=True)` (`SS.scatter_params`, `TPI.run_TPI`). Worker logs
+  show the same parameter key purged again and again; `client.who_has(future)` shows one copy.
+  Without a hang, every solve runs slow, since workers fetch the parameters again each round.
+- **Cause**: Dask's Active Memory Manager (on by default, every 2 s) keeps one copy of each object
+  and deletes the broadcast copies; Dask documents the conflict. OG-Core issue #1314.
+- **Remedy**: does your ogcore pause the memory manager while it solves (OG-Core PR #1316)? If not,
+  set `dask.config.set({"distributed.scheduler.active-memory-manager.start": False})` before
+  creating the `Client`, in the run script. On one 7-industry model this also cut the baseline from
+  about 600 to 350 seconds, results unchanged [ETH] (history: ETH).
 
 ## Engine bugs seen before (check whether your ogcore still has them)
 

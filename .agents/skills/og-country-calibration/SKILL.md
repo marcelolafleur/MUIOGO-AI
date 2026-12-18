@@ -19,8 +19,11 @@ choice. It gives what has been learned across the OG-Core country models: how OG
 input, the data and methods that have worked, the traps, and checks that tell a good answer from a
 bad one. The user sets the task and decides the targets, the sources and when to stop. Read the
 country's data, its repo and the installed ogcore first, then the history: the history's numbers
-come from other countries and can anchor a judgment before the data are seen. Then decide, and
-bring the user each real choice with a recommendation and its evidence.
+come from other countries and can anchor a judgment before the data are seen. Read the country's
+own record too (its open pull requests, review notes, decision logs and earlier sessions' notes):
+what looks new has often been found before, with a decision attached [ETH]. Say what was decided
+and where the work stands, then decide, and bring the user each real choice with a
+recommendation and its evidence.
 
 Everything here comes from explorations (OG-PHL, ZAF, IDN, BRA, ETH, JPN, KOR, THA and others). None
 is a reference implementation. Each lesson in the references gives the principle, when it applies,
@@ -91,6 +94,10 @@ task; an update or a review touches only some of it.
   `zeta_K`, patience) against their own measured moments. Every dial is fitted against the inputs
   below it, so a later input change means retuning: after a tax change `zeta_K` moves; after a
   sourced input changes, the tax dials, then `zeta_K`, then patience.
+- **Rank the gaps before tuning,** by what they drive, not by size alone. Gaps that move others
+  (saving and investment, the foreign-capital path, the budget) come first; small deviations (a
+  ratio a tenth of a point off, prices within 1%) are tidied once, at the end, so they are not
+  retuned after every larger change [ETH] (history: ETH).
 - **Each block has rungs from minimal to ideal:** use the highest the data support and say when
   you take a lower one. A documented fallback is a legitimate calibration; an undocumented
   placeholder is not.
@@ -135,7 +142,9 @@ single-industry default keeps working; a multi-industry overlay ships as its own
 Plain language: model against data in tables and figures, with the names the data use. Say what is
 measured, what is assumed and what is a check; compute a mechanism from the saved output before
 stating it. Every model number in docs and PRs comes from code, from the final run and the
-packaged JSON. Internal labels (round names, "dials", "official run") stay out of reports. The
+packaged JSON, through the repo's existing tooling or the saved output; add new code only when the
+user asks or nothing existing can produce the number, and say so first (validation-dashboard.md).
+Internal labels (round names, "dials", "official run") stay out of reports. The
 calibration PR is a fit report ([calibration-pr.md](references/calibration-pr.md)).
 
 ## Where to look
@@ -181,7 +190,9 @@ country teaches something new, record it as Model-tools' `docs/og-skills-mainten
   floor out; score `C_i`, on market prices, and check that the expenditure shares add up
   (validation-dashboard.md).
 - **`zeta_K` left at a placeholder, or used to close an investment gap:** tune it to the measured
-  foreign-owned share.
+  foreign-owned share, then check the foreign-investment flow in the first years against the
+  balance of payments. A `zeta_K` that hits the stock can reverse the flow; where both cannot
+  match, report both (macro-open-economy.md).
 - **Wrong `initial_debt_ratio`:** invisible in the steady state, obvious in the first year.
 - **Transfer shares fixed while the population ages:** the oldest are overpaid many times over;
   check transfers per person by age along the transition.

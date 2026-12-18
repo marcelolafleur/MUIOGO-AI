@@ -156,15 +156,16 @@ at a time before choosing a method.
    is employee pay scaled up for the self-employed, `L_a · (1 + rho · m_a)`, where `m_a` is
    self-employed per employee in the activity's industry (employment by status and ISIC section,
    e.g. ILOSTAT from the labour force survey) and `rho` is solved so the economy's labour share
-   equals the single model's; the addition is capped (at half the activity's capital income on
+   equals the target (the economy-wide share from the country calibration, or the single model's
+   when the work agrees with one); the addition is capped (at half the activity's capital income on
    one table); activities where the table already imputes family labour (crops) are left alone.
    Where the table's share is far above the target, a low cap cannot reach it, and a high one can
    push industries below `gamma_g` (one table, 0.58 against 0.26, needed a cap of 0.9 and two
    industries then went negative) (history: PHL, ETH).
    Rents go where they arise: land in crops, resource rent in mining, urban land in real estate.
    Pure profits, where the boundary removes them, go to the corporate activities. The remainder is
-   reproducible capital; less `gamma_g`, that is `gamma_m`. The aggregate matches the single model
-   by construction, and a test pins it (history: PHL). Needs status by industry, measured rents
+   reproducible capital; less `gamma_g`, that is `gamma_m`. The aggregate matches the target by
+   construction, and a test pins it (history: PHL). Needs status by industry, measured rents
    and a profit share; `rho`, the cap and the profit allocation are judgment, so give them a
    sensitivity range.
 3. **The table only: correct the industries known to be booked differently**, then rescale the

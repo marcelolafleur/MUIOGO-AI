@@ -25,7 +25,7 @@ the dials are tuned against their own moments: the tax dials against their reven
 (macro-open-economy.md). A sourced value is not moved to hit a target.
 
 **Warnings.** Correcting inputs after tuning cost fourteen rounds on one country and many on
-others. [JPN, ETH, PHL]
+others. [JPN, ETH, PHL] (history: PHL)
 
 **Check.** Before tuning, every parameter is sourced, tuned to a named moment, or defaulted with a
 written reason. After a tax change, `zeta_K` is re-tuned; after a sourced input changes, the tax

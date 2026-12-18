@@ -205,12 +205,21 @@ spread. A near-closed or distressed one (no spread for a sovereign in default or
 the benchmark (OG-Core's 0.04), with country risk carried by a low `zeta_K` and the debt premium.
 Say which you used and why.
 
+**Applies when** your ogcore can pay foreign-owned capital the world rate
+(`foreign_capital_paid_world_rate` on): the rate is then also what foreigners are paid, so it is
+measured, not chosen. The realised real return on every claim the foreign-owned share counts,
+debt claims included (intercompany loans, private loans and bonds) as well as equity: their
+investment income in the balance of payments over the previous year-end investment-position stocks,
+inflation taken off the interest part only, over recent years. [PHL] (history: PHL)
+
 **Warnings.** If a high-saving creditor's domestic return at the data's `K/Y` is at or below the
 world rate, no `zeta_K` gives a positive gross share. Keeping the sourced rate and `K/Y`, setting
 `zeta_K` from an openness prior with a reason and reporting the miss has worked. [ZAF, KOR]
 
 **Check.** The world rate sets the sign of `K_f`: above the solved domestic return, capital flows
-out at any `zeta_K`. Solve and confirm the sign the target needs.
+out at any `zeta_K`. Solve and confirm the sign the target needs. With foreign capital paid the
+world rate, compare the model's payments on it with the balance-of-payments income on the same
+claims, both net of the inflation part of interest.
 
 ## Growth of productivity (g_y)
 
@@ -300,13 +309,17 @@ property. Write down which you used. [ETH, PHL, ZAF]
 by the steady-state split. With no data, the shape households choose in the first period of the
 transition, fed back part of the way each round at life-cycle ages only (the oldest cohorts'
 savings are mostly bequests), until start and first period agree; report the gap that remains and
-keep the shape smooth across any age cutoff. [PHL, ETH]
+keep the shape smooth across any age cutoff. [PHL, ETH] (history: PHL)
 
 **Warnings.**
 - Loans that state enterprises owe abroad are neither government external debt nor foreign direct
   investment; uncounted, they sit in household wealth. Treating such enterprises as part of the
   state, or adding the loans to the foreign capital target (OG-Core then pays them the owners'
   return), are the options seen. [ETH]
+- Asset income is not wealth: it is credited to household heads, and older people earn more on
+  what they own (land rents, family businesses), so an asset-income shape overstates their wealth
+  against a wealth survey. A survey reports wealth by household: spread it over everyone of the
+  head's age, and say so, since crediting it to the head alone raises the old-age level. [PHL]
 - A one-to-two-year consumption spike in ages 60 and over, an investment collapse and a debt
   paydown signal a wrong initial condition; rule out unsolved start cohorts first
   (og-solver-diagnosis). Reform-minus-baseline tables hide it, since both share the start.
@@ -330,7 +343,7 @@ capital share, depreciation and the measured stock. It is fitted to a saving mom
 bounds the return evidence sets, and stops at a bound rather than crossing it.
 - The saving moment: private `K/Y` in the steady state where the population is near stationary and
   the stock reliable; where starting wealth is measured and the population is far from stationary,
-  private consumption and investment in the first transition years.
+  private consumption and investment in the first transition years. (history: PHL)
 - The bounds: the owners' long-run return on capital stays within the return evidence; for a
   capital-importing economy, foreign-owned capital stays non-negative in the steady state (a net
   creditor: see the world rate).

@@ -50,6 +50,16 @@ Translate a policy question into a runnable reform spec before anyone runs anyth
   formal/informal wage gaps, sector switching and trade policy are not representable without
   extending the model. Say so up front rather than bending a parameter to fake it. Industry-varying
   `cit_rate`/`tau_c` need a multi-industry model; by-income-group tax parameters do not exist.
+- **Damage to infrastructure** (war, disaster) is representable where your ogcore takes
+  `delta_g_annual` as a path (OG-Core PR #1317; a single value still loads): for example
+  `[0.02, 0.02, 0.32, 0.02]` destroys an extra 30% of public capital during the third year, and a
+  rebuild raises `alpha_I`. Watch for: damage in year t lowers `K_g` from t+1, and the reform starts
+  from the baseline's `K_g`, so the earliest damage hits the second year; foresight brings effects
+  before the shock; only public capital is destroyed; rates are annual, so a one-time loss compounds
+  in multi-year periods; `alpha_I` is a share of GDP, so public investment falls with output unless
+  raised; infrastructure leakage shrinks the rebuild; the closure finances it by cutting `G` after
+  `tG1`. Check: first-year output falls by about 1 − (1 − loss)^`gamma_g`, close to `gamma_g` ×
+  loss only for small losses [ETH] (history: ETH).
 - **Fiscal coherence.** A reform that changes revenue should say what absorbs it (closure rule or an
   offsetting instrument), or the transition reports the closure's behaviour, not the policy's
   (og-country-calibration, fiscal consistency).
@@ -121,7 +131,7 @@ Prose shaped to the audience (ministry memo, technical annex, slide narrative, r
   mechanisms (which condition, which constraint, which closure); verified facts are separated from
   interpretation.
 - State the run provenance once: repo, branch and commit, run directories, calibration file, and
-  whether it ran online.
+  whether it ran online. A scenario's `run_info.json` holds most of it.
 - Drafts are drafts: follow the project's rules for anything sent, published or committed outside
   the analysis directory.
 

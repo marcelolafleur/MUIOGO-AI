@@ -23,6 +23,9 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
 - og-multi-industry-calibration/references/electricity.md
 - og-multi-industry-calibration/references/alignment.md
 - og-solver-diagnosis/references/solve-procedures.md
+- og-solver-diagnosis/references/failure-taxonomy.md
+- og-run/SKILL.md
+- og-scenario-report/SKILL.md
 - shared/og-run-rules.md
 
 ## og-country-calibration/SKILL.md
@@ -42,6 +45,27 @@ Contents (by the skill file each entry backs; search a file for its `###` headin
   https://github.com/EAPD-DRB/OG-ETH/pull/70; current text at
   https://github.com/EAPD-DRB/OG-ETH/blob/49ec411ab7e6fe36938d402b5280aa2e84084516/docs/book/content/calibration/macro.md
 - **When:** 2026-07 (written), 2026-09 (merged, OG-ETH 0.3.0); checked at upstream/main 49ec411.
+
+### Gaps ranked by importance before tuning (2026-12-04)
+
+- **Lesson:** (SKILL.md, How the work has gone well) rank the gaps by what they drive before
+  tuning; small deviations are tidied once, at the end.
+- **What happened:** during the multi-industry recalibration the working notes set this as a rule of
+  work, with the gaps that drove others (investment and saving, the foreign-capital path) ahead of
+  the small deviations then open (a tax ratio 0.07 points off, prices within 1%).
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (A3).
+- **When:** 2026-12-04.
+
+### The country's own record read before a diagnosis (2026-12-04)
+
+- **Lesson:** (SKILL.md, opening) read the country's own record (open pull requests, review notes,
+  decision logs, earlier sessions' notes) before a new diagnosis; say what was decided and where
+  the work stands.
+- **What happened:** during the multi-industry recalibration most of what looked new (the saving
+  gap, foreign-capital outflows, OG-Core #801, capital controls, the investment mix by year) had
+  already been found by earlier sessions, with decisions attached in og-analysis.
+- **Evidence:** og-analysis/eth-full-stack/LESSONS.md (A2).
+- **When:** 2026-12-04.
 
 ## og-country-calibration/references/macro-open-economy.md
 
@@ -1033,7 +1057,8 @@ log and runs: og-analysis/eth-full-stack/NOTES.md, og-runs/full-stack/.
 
 - **Lesson:** (macro-open-economy.md, Foreign capital, Warnings) check the foreign-capital flow and
   the current account with the stock; in a multi-industry model the gap zeta_K applies to moves
-  with the industry mix.
+  with the industry mix. Also on the front page (SKILL.md, The traps that cost the most), which
+  until 2026-12-10 said only to tune `zeta_K` to the measured share.
 - **What happened:** at the single model's zeta_K (0.185) the multi-industry model's first-year
   foreign-owned share was 4.0% (single model 10.2%): less investment, less construction, less
   capital demanded at the world rate. Foreign investment was negative in every year (-2.3% of GDP
@@ -1045,6 +1070,19 @@ log and runs: og-analysis/eth-full-stack/NOTES.md, og-runs/full-stack/.
   7% over 7 years) rested on #801 inflating its gap (0.94 against 0.42 of GDP). Left as a documented
   limit.
 - **Evidence:** og-runs/full-stack/ z4, z5; og-analysis/eth-full-stack/check_open_capital.py.
+- **When:** 2026-12-04.
+
+### A matching path rested on OG-Core #801 (2026-12-04)
+
+- **Lesson:** (method.md, A path that matches can rest on a bug) name what each tuned dial absorbs;
+  after a model fix, retune the dials that touched the affected moments.
+- **What happened:** the single-industry model's slow decline in the foreign-owned share (10% to 7%
+  over 7 years) rested on OG-Core #801, which leaves public capital out of the capital demanded at
+  the world rate and inflated the gap foreign capital follows (0.94 against 0.42 of GDP in the
+  first year); its `zeta_K` (0.185), tuned in the first year, absorbed the defect. See the entry
+  "zeta_K tuned to the stock can reverse the flow".
+- **Evidence:** og-analysis/eth-full-stack/check_open_capital.py;
+  https://github.com/PSLmodels/OG-Core/issues/801 (open).
 - **When:** 2026-12-04.
 
 ### Investment gap: the data side of the financing identity (2026-12-04)
@@ -1083,7 +1121,9 @@ log and runs: og-analysis/eth-full-stack/NOTES.md, og-runs/full-stack/.
   anyone updating the calibration. No skill or repo tool scores a multi-industry run (value added,
   prices, accounts at prices); the session's fit scripts stay in og-analysis.
 - **Evidence:** OG-ETH #112 history (commit amended to 69544a4).
-- **When:** 2026-12-04.
+- **When:** 2026-12-04. The skill's front page (SKILL.md, Reporting) said only that every number
+  comes from code, and won over this reference in that session; both now say new code waits for
+  the user (2026-12-10).
 
 ## shared/og-run-rules.md and og-solver-diagnosis (2026-12-04)
 
@@ -1108,3 +1148,70 @@ log and runs: og-analysis/eth-full-stack/NOTES.md, og-runs/full-stack/.
   0.01; the user stopped it, and the expected effect, stated, showed it was not needed.
 - **Evidence:** og-analysis/eth-full-stack/LESSONS.md (15) and NOTES.md (step-1 paper check).
 - **When:** 2026-12-04.
+
+## og-solver-diagnosis, og-run and og-scenario-report (2026-12-07 to 2026-12-09)
+
+All runs on Marcelo's laptop (Apple silicon, 4 performance + 6 efficiency cores, 24 GiB),
+official-installer copies under ~/Projects/og-runs, OG-Core 0.25.5 at OG-ETH's pin 9d8814fb unless
+noted, Dask/distributed 2026.8.0, 7 workers.
+
+### A stall and a slowdown from Dask's memory manager (2026-12-07)
+
+- **Lesson:** (og-solver-diagnosis, failure-taxonomy.md class O; og-run, things that bite) a hang
+  with zero tasks processing at `client.scatter(p, broadcast=True)`, or a uniformly slow run, comes
+  from Dask's Active Memory Manager deleting the broadcast copies; pause or turn it off.
+- **What happened:** @autibet's OG-ETH run (4febfe6, Python 3.13.18) stalled over 5 minutes at the
+  start of the reform's steady state, traceback at `client.scatter(p, broadcast=True)` (OG-Core
+  `SS.py:285`): one parameter replica, replication pending, zero tasks processing; the parameter
+  pickle was 43.14 MB and workers logged 320 purges of the same key, many on the 2-second
+  ReduceReplicas cycle. In Dask (2026.8.0 and 2026.11.0) `ReduceReplicas` keeps one copy
+  (hard-coded) while `scheduler.replicate` loops until it has n copies; Dask's docs for
+  ReduceReplicas and `Client.scatter` state the conflict. A Dask-only probe on 2026-12-08 (7 workers,
+  an 8 MB object, 25 tries) lost copies down to one in 18 of 25 tries with the manager on and in
+  none with it off; Dask's `sizeof` of the parameter object was 48 bytes against 43.1 MB pickled.
+  On the 7-industry example (baseline / reform seconds, same iterations 32/25): manager on 597/570
+  and 600/479; off 350/262; OG-Core pausing it 367/262, results bit-identical to the run with it
+  off. OG-ZAF on OG-Core master aa6c0195 with and without the pause: all 85 steady-state and 83
+  transition variables identical. OG-Core's test suite with the pause: 875 passed, 1 skipped.
+- **Evidence:** https://github.com/EAPD-DRB/OG-ETH/pull/112#issuecomment-7497567726;
+  https://github.com/PSLmodels/OG-Core/issues/1314 and https://github.com/PSLmodels/OG-Core/pull/1316
+  (both open, 2026-12-08); OG-ETH workaround in its examples, commit 7409cd3, merged with #112 on
+  2026-12-08; runs in ~/Projects/og-runs/full-stack/{f1,py312-stall,t112,tnb,tnc,tamm} and
+  ~/Projects/og-runs/zaf-amm/{ctl,fix}; probes re-created on 2026-12-10 in
+  ~/Projects/og-runs/full-stack/testC-trace/ (amm_copies_probe.py, sizeof_check.py; results as
+  recorded on 2026-12-08, not re-run).
+- **When:** 2026-12-07 to 2026-12-08.
+
+### A timing gap was mostly run-to-run noise (2026-12-08)
+
+- **Lesson:** (og-run, Testing a code change) on a laptop the same solve varies by up to about 10%;
+  repeat each side, reverse the order and read Dask's per-task metrics before putting a gap down to
+  the code.
+- **What happened:** a single pair of runs showed about 100 s between no broadcast and broadcast
+  (453 against 350 s), first put down to task placement. Paired runs with the manager off: with
+  broadcast 377, 386 and 401 s; without 422, 426 and 374 s. Household work for identical work was
+  1722.9 s against 1875.9 s of thread CPU (`inner_loop`), other apps using about 25% of the CPU.
+  The traced systematic cost of no broadcast was about 20–25 s per baseline (18 worker-to-worker
+  parameter transfers of 5–6 s each; household types moved worker once in the first transition
+  batch, adding 632 Jacobian-pattern rebuilds); the rest was noise.
+- **Evidence:** ~/Projects/og-runs/full-stack/testC-trace (trace_baseline.py, analyse.py,
+  route_check.py, traces and logs, cpu_rev.log).
+- **When:** 2026-12-08.
+
+### War damage to infrastructure as a path of public-capital depreciation (2026-12-09)
+
+- **Lesson:** (og-scenario-report, Mode 1) damage to infrastructure is a `delta_g_annual` path where
+  the ogcore takes one; output falls by about 1 − (1 − loss)^`gamma_g`.
+- **What happened:** single-industry OG-ETH (main 66d3113) on its OG-Core pin plus the change
+  (646a38eb), Dask 2026.11.0. Damage reform `delta_g_annual` = [0.02, 0.02, 0.32, 0.02] (30%
+  destroyed during 2027): `K_g` 28.5% below baseline in 2028, GDP −2.7% in 2028 (+0.3% in 2027,
+  anticipation), −1.7% in 2035 and −0.5% in 2050. With `gamma_g` 0.08, 0.08 × 28.5% = 2.3% but
+  1 − 0.715^0.08 = 2.7%, the run's figure. Rebuild reform: `alpha_I` +0.02 for 2028–2035, public
+  investment +51%, `K_g` back above baseline from 2034, GDP 0.0% in 2035; debt 20.8% of GDP against
+  13.8% in 2032, the closure cutting `G` from 4.06% to 1.65% of GDP (2032) and 1.15% (2035); private
+  capital −4.1% in 2032. Both reforms' steady states equal the baseline's. OG-ETH: `initial_Kg_ratio`
+  0.256, infrastructure leakage 0.53, `tG1` 7. Solves: baseline 361 s, damage 241 s, rebuild 195 s.
+- **Evidence:** https://github.com/PSLmodels/OG-Core/pull/1317 (open, 2026-12-09; tests 892 passed,
+  1 skipped); run ~/Projects/og-runs/eth-war/v1; script ~/Projects/og-analysis/eth-war-scenario/
+  (run_war.py, figure.py) with outputs in out/.
+- **When:** 2026-12-09.

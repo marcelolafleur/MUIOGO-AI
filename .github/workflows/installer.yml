@@ -1,0 +1,148 @@
+name: installer
+# Runs the whole MUIOGO-AI install on real Windows, macOS and Linux machines, as a user would,
+# then checks that the result works and that the uninstaller moves it aside.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "client/**"
+      - "clews/**"
+      - ".github/workflows/installer.yml"
+jobs:
+  install:
+    name: install on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: ./scripts/install.sh --country PHL --dest "$RUNNER_TEMP/muiogoai" --yes --no-skills
+
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          # an empty matplotlib folder, as on a new user's computer: the first import then prints
+          # "building the font cache", which OG-Core's Windows installer used to treat as fatal
+          MPLCONFIGDIR: ${{ runner.temp }}\mpl-fresh
+        run: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 --country PHL --dest "$env:RUNNER_TEMP\muiogoai" --yes --no-skills
+
+      - name: Running it again repairs, and changes nothing (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: ./scripts/install.sh --country PHL --yes --no-skills
+
+      - name: Running it again repairs, and changes nothing (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 --country PHL --yes --no-skills
+
+      - name: The muiogo-ai command finds this installation (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: ~/.local/bin/muiogo-ai status
+
+      - name: The muiogo-ai command finds this installation (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: '"%USERPROFILE%\.local\bin\muiogo-ai.cmd" status'
+
+      - name: The in-repo skills are current
+        if: runner.os != 'Windows'
+        run: ./scripts/install-skills.sh --check
+
+      - name: The in-repo skills are current (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File .\scripts\install-skills.ps1 --check
+
+      - name: Uninstall moves everything aside (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          ./scripts/uninstall.sh --yes
+          ls -d "$RUNNER_TEMP"/muiogoai.removed-*
+          test ! -e ~/.local/bin/muiogo-ai
+
+      - name: Uninstall moves everything aside (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1 --yes
+          if (-not (Get-ChildItem "$env:RUNNER_TEMP" -Filter "muiogoai.removed-*")) { exit 1 }
+          if (Test-Path "$env:USERPROFILE\.local\bin\muiogo-ai.cmd") { exit 1 }
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-logs-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/muiogoai*/*.log
+            ${{ runner.temp }}/muiogoai*/manifest.json
+          if-no-files-found: ignore
+
+  getter:
+    # The one-line way in, as a new user pastes it: get.ps1 / get.sh from this commit. On
+    # Windows the runner's own git is hidden first, so the getter has to fetch git itself.
+    name: one-line getter on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      MUIOGO_AI_REPO: https://github.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}.git
+      MUIOGO_AI_BRANCH: ${{ github.head_ref || github.ref_name }}
+      RAW: https://raw.githubusercontent.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/scripts
+    steps:
+      - name: Get and install (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: curl -fsSL "$RAW/get.sh" | sh -s -- --country PHL --dest "$RUNNER_TEMP/muiogoai" --yes --no-skills
+
+      - name: Get and install on Windows with no git, in Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          MPLCONFIGDIR: ${{ runner.temp }}\mpl-fresh
+        run: |
+          # An older copy of MUIOGO-AI already in the home folder, from before the Windows installer
+          # existed (what someone who cloned the official repository earlier has)
+          git clone --quiet https://github.com/EAPD-DRB/MUIOGO-AI.git "$HOME\MUIOGO-AI"
+          git -C "$HOME\MUIOGO-AI" checkout --quiet 529a760
+          if (Test-Path "$HOME\MUIOGO-AI\scripts\install.ps1") { throw "the old copy should not have install.ps1" }
+          # ...and no git on this machine
+          $env:Path = ($env:Path -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'git.exe')) }) -join ';'
+          if (Get-Command git -ErrorAction SilentlyContinue) { throw "git is still visible; the test would not prove anything" }
+          Set-Location C:\Windows\System32      # where an administrator window starts
+          & ([scriptblock]::Create((Invoke-RestMethod "$env:RAW/get.ps1"))) --country PHL --dest "$env:RUNNER_TEMP\muiogoai" --yes --no-skills
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\MinGit\cmd\git.exe")) { throw "git did not come from the getter" }
+          if (-not (Test-Path "$HOME\MUIOGO-AI\scripts\install.ps1")) { throw "the old copy was not updated" }
+          # the getter finishes in this window: moved to the working folder, muiogo-ai on PATH
+          if ((Get-Location).Path -notlike "*\muiogoai\MUIOGO-AI") { throw "the window is in $((Get-Location).Path)" }
+          muiogo-ai status
+          if ($LASTEXITCODE -ne 0) { throw "muiogo-ai does not run in this window" }
+
+      - name: The muiogo-ai command finds the installation (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: ~/.local/bin/muiogo-ai status
+
+      - name: The muiogo-ai command finds the installation (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: '"%USERPROFILE%\.local\bin\muiogo-ai.cmd" status'
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: getter-logs-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/muiogoai*/*.log
+            ${{ runner.temp }}/muiogoai*/manifest.json
+          if-no-files-found: ignore
